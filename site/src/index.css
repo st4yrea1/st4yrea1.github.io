@@ -12,6 +12,12 @@
   /* paleta do site: tinta quente, osso e um único acento âmbar */
   --color-tinta: #0e0d0c;
   --color-osso: #ece8dd;
+  /* tons de texto já misturados com a tinta (opacos), para o contraste ser exato em qualquer leitor */
+  --color-osso-60: #939089;
+  --color-osso-65: #9e9b94;
+  --color-osso-70: #a9a69e;
+  --color-osso-75: #b5b1a9;
+  --color-osso-80: #c0bcb3;
   --color-ambar: #ffb454;
   --color-linha: rgb(236 232 221 / 0.13);
 

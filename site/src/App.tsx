@@ -50,7 +50,7 @@ function Titulo({ n, rotulo, children }: { n: string; rotulo: string; children: 
   return (
     <header className="mb-12 md:mb-16">
       <Linha />
-      <p className={cn(rotuloMono, "flex gap-3 py-4 text-osso/60")}>
+      <p className={cn(rotuloMono, "flex gap-3 py-4 text-osso-60")}>
         <span className="text-ambar">{n}</span>
         <span>{rotulo}</span>
       </p>
@@ -226,7 +226,7 @@ function Header({ rolou, ativa }: { rolou: boolean; ativa: string }) {
               className={cn(
                 rotuloMono,
                 "group relative py-2.5 no-underline transition-colors duration-200",
-                ativa === id ? "text-ambar" : "text-osso/65 hover:text-osso"
+                ativa === id ? "text-ambar" : "text-osso-65 hover:text-osso"
               )}
             >
               {rotulo}
@@ -270,7 +270,7 @@ function Capa({ pronta }: { pronta: boolean }) {
         {/* as duas áreas, no canto da grade: só em telas largas, onde sobra espaço ao lado do nome */}
         <ul
           style={atraso(900)}
-          className={cn(entra, rotuloMono, "absolute bottom-[10%] right-0 m-0 hidden list-none p-0 text-right text-osso/70 xl:block")}
+          className={cn(entra, rotuloMono, "absolute bottom-[10%] right-0 m-0 hidden list-none p-0 text-right text-osso-70 xl:block")}
         >
           {areas.map((a, i) => (
             <li key={a.nome} className="py-1">
@@ -290,7 +290,7 @@ function Capa({ pronta }: { pronta: boolean }) {
           >
             Software Developer
           </p>
-          <p className="max-w-[34ch] text-pretty text-[1.0625rem] leading-relaxed text-osso/75 md:col-span-3 md:pl-5">
+          <p className="max-w-[34ch] text-pretty text-[1.0625rem] leading-relaxed text-osso-75 md:col-span-3 md:pl-5">
             Escrevo código, construo ferramentas e transformo ideias em projetos reais.
           </p>
           <p className={cn(rotuloMono, "flex gap-6 md:col-span-1 md:flex-col md:gap-1 md:pl-5")}>
@@ -298,7 +298,7 @@ function Capa({ pronta }: { pronta: boolean }) {
               Trabalho
               <ArrowUpRight aria-hidden="true" strokeWidth={1.5} className="size-3.5" />
             </a>
-            <a href="#contato" className="py-2 text-osso/75 no-underline hover:text-osso">
+            <a href="#contato" className="py-2 text-osso-75 no-underline hover:text-osso">
               Contato
             </a>
           </p>
@@ -327,8 +327,8 @@ function Areas() {
               {a.nome}
             </h3>
             <div className="md:col-span-3 md:pl-5">
-              <p className="max-w-[60ch] text-pretty text-osso/80">{a.texto}</p>
-              <p className={cn(rotuloMono, "mt-3 text-osso/60")}>{a.tecnologias}</p>
+              <p className="max-w-[60ch] text-pretty text-osso-80">{a.texto}</p>
+              <p className={cn(rotuloMono, "mt-3 text-osso-60")}>{a.tecnologias}</p>
               {a.hex && <HexScanner className="mt-8" />}
             </div>
           </Revela>
@@ -353,7 +353,7 @@ function Rodape() {
     <footer id="contato" className="mx-auto flex min-h-[90svh] max-w-[1680px] flex-col justify-end px-gutter pb-gutter pt-[clamp(80px,12vw,140px)]">
       <Titulo n="03" rotulo="Contato">Contato</Titulo>
       <Revela atraso={150}>
-        <p className="mb-8 max-w-[40ch] text-osso/80">Me chame para falar sobre o seu projeto.</p>
+        <p className="mb-8 max-w-[40ch] text-osso-80">Me chame para falar sobre o seu projeto.</p>
         <a
           href={GITHUB}
           target="_blank"
@@ -373,7 +373,7 @@ function Rodape() {
         </a>
       </Revela>
       <div className="mt-16 h-px w-full bg-linha" />
-      <p className={cn(rotuloMono, "flex justify-between pt-5 text-osso/60")}>
+      <p className={cn(rotuloMono, "flex justify-between pt-5 text-osso-60")}>
         <span>© {new Date().getFullYear()} aur4</span>
         <span>Software Developer</span>
       </p>

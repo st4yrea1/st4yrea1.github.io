@@ -37,7 +37,7 @@ export function EnderecoMemoria() {
   return (
     <div
       aria-hidden="true"
-      className="fixed right-2 top-1/2 z-10 hidden -translate-y-1/2 font-mono text-[.7rem] text-osso/60 [writing-mode:vertical-rl] md:block"
+      className="fixed right-2 top-1/2 z-10 hidden -translate-y-1/2 font-mono text-[.7rem] text-osso-60 [writing-mode:vertical-rl] md:block"
     >
       <span ref={texto}>0x00401000</span>
     </div>

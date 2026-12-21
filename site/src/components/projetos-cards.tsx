@@ -35,18 +35,18 @@ export function ProjetosCards({ projetos }: { projetos: Projeto[] }) {
                   <ArrowUpRight
                     aria-hidden="true"
                     strokeWidth={1.5}
-                    className="size-5 shrink-0 text-osso/60 transition duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ambar motion-reduce:transition-none"
+                    className="size-5 shrink-0 text-osso-60 transition duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ambar motion-reduce:transition-none"
                   />
                 )}
               </span>
               <h3 className="mt-6 font-display text-[clamp(1.75rem,3vw,2.25rem)] font-normal leading-tight tracking-[-.01em]">
                 {p.nome}
               </h3>
-              <span className="mt-3 block max-w-[32ch] text-[1.0625rem] leading-snug text-osso/75">{p.descricao}</span>
+              <span className="mt-3 block max-w-[32ch] text-[1.0625rem] leading-snug text-osso-75">{p.descricao}</span>
             </span>
 
             {(p.status || p.tecnologias?.length) && (
-              <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-[.75rem] uppercase tracking-[.14em] text-osso/60">
+              <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-[.75rem] uppercase tracking-[.14em] text-osso-60">
                 <span>{p.status}</span>
                 <span>{p.tecnologias?.join(", ")}</span>
               </span>
