@@ -1,5 +1,6 @@
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { ArrowUpRight } from "lucide-react"
+import { GlassFold } from "@/components/ui/glass-fold"
 import { ProjetosCards, type Projeto } from "@/components/projetos-cards"
 import { TextoDecodifica } from "@/components/texto-decodifica"
 import { HexScanner } from "@/components/hex-scanner"
@@ -110,84 +111,135 @@ function useFonteCarregada() {
   return pronta
 }
 
-/** As colunas da grade do site: linhas finas. `desenha` faz cada uma crescer de cima para baixo ao carregar. */
-function Colunas({ desenha = false, className }: { desenha?: boolean; className?: string }) {
-  return (
-    <div className={cn("mx-auto grid h-full max-w-[1680px] grid-cols-2 px-gutter md:grid-cols-6", className)}>
-      {Array.from({ length: 6 }, (_, i) => (
-        <div
-          key={i}
-          style={{ "--i": i } as CSSProperties}
-          className={cn(
-            "border-l",
-            desenha ? "coluna border-linha" : "border-osso/40",
-            i >= 2 && "hidden md:block",
-            i === 5 && "md:border-r"
-          )}
-        />
-      ))}
-    </div>
-  )
-}
+const VELOCIDADE_BASE = 0.45
+/** Escala das dobras de vidro em cada seção: o fundo muda de "textura" ao longo da página. */
+const ESCALA_POR_SECAO: Record<string, number> = { inicio: 1, areas: 1.3, projetos: 0.8, contato: 1.15 }
 
 /**
- * Fundo fixo, só CSS: grão fino, colunas em linha fina que marcam a grade do site,
- * um brilho âmbar que desce devagar conforme a página rola e, com mouse, uma luz
- * que acende as linhas da grade perto do cursor.
+ * Um único shader fixo atrás da página inteira, com um véu escuro para o texto ler bem.
+ * - acelera enquanto você rola e volta devagar ao ritmo normal;
+ * - muda de escala a cada seção;
+ * - as dobras se curvam perto do mouse (só com mouse, não em telas de toque).
+ * Também guarda em --p (0 a 1) o quanto da página já foi rolado, para a linha de progresso do menu.
  */
-function Fundo() {
+function Fundo({ secao }: { secao: string }) {
+  const [velocidade, setVelocidade] = useState(VELOCIDADE_BASE)
+  const [escala, setEscala] = useState(1)
+  const ponteiro = useRef({ x: 0.5, y: 0.5, active: false })
+  const alvoEscala = useRef(1)
+  const acordar = useRef<() => void>(() => {})
+
+  useEffect(() => {
+    alvoEscala.current = ESCALA_POR_SECAO[secao] ?? 1
+    acordar.current()
+  }, [secao])
+
+  // progresso de leitura, para a linha do menu
   useEffect(() => {
     const raiz = document.documentElement
-    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const comMouse = window.matchMedia("(pointer: fine)").matches
     let quadro = 0
-    let mx = -999
-    let my = -999
-
     const atualizar = () => {
       quadro = 0
       const maximo = raiz.scrollHeight - window.innerHeight
       const p = maximo > 0 ? Math.min(Math.max(window.scrollY / maximo, 0), 1) : 0
       raiz.style.setProperty("--p", p.toFixed(3))
-      raiz.style.setProperty("--mx", `${mx}px`)
-      raiz.style.setProperty("--my", `${my}px`)
     }
     const agendar = () => {
       if (!quadro) quadro = requestAnimationFrame(atualizar)
     }
-    const mover = (e: PointerEvent) => {
-      mx = e.clientX
-      my = e.clientY
-      agendar()
-    }
-    const sair = () => {
-      mx = -999
-      my = -999
-      agendar()
-    }
-
     atualizar()
     window.addEventListener("scroll", agendar, { passive: true })
     window.addEventListener("resize", agendar)
-    if (comMouse && !reduzido) {
-      window.addEventListener("pointermove", mover, { passive: true })
-      raiz.addEventListener("pointerleave", sair)
-    }
     return () => {
       window.removeEventListener("scroll", agendar)
       window.removeEventListener("resize", agendar)
+      cancelAnimationFrame(quadro)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    let ultimoY = window.scrollY
+    let ultimoT = performance.now()
+    let impulso = 0
+    let atual = VELOCIDADE_BASE
+    let escalaAtual = 1
+    let quadro = 0
+    let rodando = false
+
+    const passo = () => {
+      impulso *= 0.94 // o impulso some aos poucos
+      atual += (VELOCIDADE_BASE + impulso - atual) * 0.15
+      escalaAtual += (alvoEscala.current - escalaAtual) * 0.04
+      setVelocidade(Math.round(atual * 100) / 100)
+      setEscala(Math.round(escalaAtual * 1000) / 1000)
+      const ocupado =
+        impulso > 0.01 ||
+        Math.abs(atual - VELOCIDADE_BASE) > 0.01 ||
+        Math.abs(escalaAtual - alvoEscala.current) > 0.003
+      if (ocupado) {
+        quadro = requestAnimationFrame(passo)
+      } else {
+        rodando = false
+        setVelocidade(VELOCIDADE_BASE)
+        setEscala(alvoEscala.current)
+      }
+    }
+
+    const despertar = () => {
+      if (!rodando) {
+        rodando = true
+        quadro = requestAnimationFrame(passo)
+      }
+    }
+    acordar.current = despertar
+
+    const aoRolar = () => {
+      const agora = performance.now()
+      const pixelsPorMs = Math.abs(window.scrollY - ultimoY) / Math.max(agora - ultimoT, 1)
+      ultimoY = window.scrollY
+      ultimoT = agora
+      impulso = Math.min(Math.max(impulso, pixelsPorMs * 0.5), 1.8)
+      despertar()
+    }
+
+    const mover = (e: PointerEvent) => {
+      ponteiro.current = { x: e.clientX / window.innerWidth, y: 1 - e.clientY / window.innerHeight, active: true }
+    }
+    const sair = () => {
+      ponteiro.current.active = false
+    }
+
+    window.addEventListener("scroll", aoRolar, { passive: true })
+    const comMouse = window.matchMedia("(pointer: fine)").matches
+    if (comMouse) {
+      window.addEventListener("pointermove", mover, { passive: true })
+      document.documentElement.addEventListener("pointerleave", sair)
+    }
+    despertar() // já começa indo para a escala da seção atual
+
+    return () => {
+      window.removeEventListener("scroll", aoRolar)
       window.removeEventListener("pointermove", mover)
-      raiz.removeEventListener("pointerleave", sair)
+      document.documentElement.removeEventListener("pointerleave", sair)
       cancelAnimationFrame(quadro)
     }
   }, [])
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-tinta">
-      <div className="brilho absolute inset-0" />
-      <Colunas desenha className="absolute inset-0" />
-      <Colunas className="luz-grade absolute inset-0" />
-      <div className="grao absolute inset-0" />
+    <div aria-hidden="true" className="fixed inset-x-0 top-0 -z-10 h-lvh bg-[#08080b]">
+      <GlassFold
+        color1="#4a4d5c"
+        color2="#08080b"
+        color3="#ece7d9"
+        speed={velocidade}
+        scale={escala}
+        noise={0.12}
+        pointer={ponteiro}
+        className="absolute inset-0"
+      />
+      <div className="absolute inset-0 bg-black/50" />
     </div>
   )
 }
@@ -387,8 +439,8 @@ export default function App() {
   const fontePronta = useFonteCarregada()
 
   return (
-    <div className="relative isolate min-h-svh text-osso">
-      <Fundo />
+    <div className="texto-sobre-shader relative isolate min-h-svh text-osso">
+      <Fundo secao={ativa} />
       <EnderecoMemoria />
       <a
         href="#conteudo"
