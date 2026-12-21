@@ -89,7 +89,7 @@ export function HexScanner({ className }: { className?: string }) {
     >
       {Array.from({ length: LINHAS }, (_, linha) => (
         <div key={linha} className="flex gap-4 whitespace-nowrap">
-          <span className="text-osso/50">0x{hex(BASE + linha * COLUNAS, 8)}</span>
+          <span className="text-osso/60">0x{hex(BASE + linha * COLUNAS, 8)}</span>
           <span>
             {BYTES.slice(linha * COLUNAS, linha * COLUNAS + COLUNAS).map((byte, coluna) => {
               const i = linha * COLUNAS + coluna
