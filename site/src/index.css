@@ -81,6 +81,28 @@
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
+/* colunas da grade crescem de cima para baixo ao carregar, uma depois da outra */
+@keyframes desenha {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.coluna {
+  transform-origin: top;
+  animation: desenha 1.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+/* a mesma grade, mais clara, visível só num círculo em volta do mouse (--mx, --my) */
+.luz-grade {
+  mask-image: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 70%);
+  -webkit-mask-image: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 70%);
+}
+
+/* linhas de área: o fundo acende de leve ao passar o mouse */
+@media (hover: hover) {
+  .linha-area:hover { background: rgb(236 232 221 / 0.03); }
+}
+
 /* entrada da capa: acontece uma vez, ao carregar; o atraso vem de --d */
 @keyframes entrada {
   from { opacity: 0; transform: translateY(18px); }
@@ -118,7 +140,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .entra { animation: none; }
+  .entra, .coluna { animation: none; }
   .revela { opacity: 1; transform: none; transition: none; }
   .revela.linha { transform: none; }
 }

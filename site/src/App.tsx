@@ -110,28 +110,74 @@ function useFonteCarregada() {
   return pronta
 }
 
+/** As colunas da grade do site: linhas finas. `desenha` faz cada uma crescer de cima para baixo ao carregar. */
+function Colunas({ desenha = false, className }: { desenha?: boolean; className?: string }) {
+  return (
+    <div className={cn("mx-auto grid h-full max-w-[1680px] grid-cols-2 px-gutter md:grid-cols-6", className)}>
+      {Array.from({ length: 6 }, (_, i) => (
+        <div
+          key={i}
+          style={{ "--i": i } as CSSProperties}
+          className={cn(
+            "border-l",
+            desenha ? "coluna border-linha" : "border-osso/40",
+            i >= 2 && "hidden md:block",
+            i === 5 && "md:border-r"
+          )}
+        />
+      ))}
+    </div>
+  )
+}
+
 /**
- * Fundo fixo, só CSS: grão fino, colunas em linha fina que marcam a grade do site
- * e um brilho âmbar que desce devagar conforme a página rola.
+ * Fundo fixo, só CSS: grão fino, colunas em linha fina que marcam a grade do site,
+ * um brilho âmbar que desce devagar conforme a página rola e, com mouse, uma luz
+ * que acende as linhas da grade perto do cursor.
  */
 function Fundo() {
   useEffect(() => {
+    const raiz = document.documentElement
+    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const comMouse = window.matchMedia("(pointer: fine)").matches
     let quadro = 0
+    let mx = -999
+    let my = -999
+
     const atualizar = () => {
       quadro = 0
-      const maximo = document.documentElement.scrollHeight - window.innerHeight
+      const maximo = raiz.scrollHeight - window.innerHeight
       const p = maximo > 0 ? Math.min(Math.max(window.scrollY / maximo, 0), 1) : 0
-      document.documentElement.style.setProperty("--p", p.toFixed(3))
+      raiz.style.setProperty("--p", p.toFixed(3))
+      raiz.style.setProperty("--mx", `${mx}px`)
+      raiz.style.setProperty("--my", `${my}px`)
     }
     const agendar = () => {
       if (!quadro) quadro = requestAnimationFrame(atualizar)
     }
+    const mover = (e: PointerEvent) => {
+      mx = e.clientX
+      my = e.clientY
+      agendar()
+    }
+    const sair = () => {
+      mx = -999
+      my = -999
+      agendar()
+    }
+
     atualizar()
     window.addEventListener("scroll", agendar, { passive: true })
     window.addEventListener("resize", agendar)
+    if (comMouse && !reduzido) {
+      window.addEventListener("pointermove", mover, { passive: true })
+      raiz.addEventListener("pointerleave", sair)
+    }
     return () => {
       window.removeEventListener("scroll", agendar)
       window.removeEventListener("resize", agendar)
+      window.removeEventListener("pointermove", mover)
+      raiz.removeEventListener("pointerleave", sair)
       cancelAnimationFrame(quadro)
     }
   }, [])
@@ -139,18 +185,8 @@ function Fundo() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 bg-tinta">
       <div className="brilho absolute inset-0" />
-      <div className="mx-auto grid h-full max-w-[1680px] grid-cols-2 px-gutter md:grid-cols-6">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div
-            key={i}
-            className={cn(
-              "border-l border-linha",
-              i >= 2 && "hidden md:block",
-              i === 5 && "md:border-r"
-            )}
-          />
-        ))}
-      </div>
+      <Colunas desenha className="absolute inset-0" />
+      <Colunas className="luz-grade absolute inset-0" />
       <div className="grao absolute inset-0" />
     </div>
   )
@@ -205,6 +241,15 @@ function Header({ rolou, ativa }: { rolou: boolean; ativa: string }) {
           ))}
         </nav>
       </div>
+      {/* progresso de leitura: uma linha âmbar que cresce conforme a página rola */}
+      <span
+        aria-hidden="true"
+        style={{ transform: "scaleX(var(--p, 0))" }}
+        className={cn(
+          "absolute -bottom-px left-0 h-px w-full origin-left bg-ambar transition-opacity duration-300",
+          rolou ? "opacity-100" : "opacity-0"
+        )}
+      />
     </header>
   )
 }
@@ -214,13 +259,27 @@ function Capa({ pronta }: { pronta: boolean }) {
   const entra = pronta ? "entra" : "opacity-0"
   return (
     <section id="inicio" className="flex min-h-svh flex-col justify-between pb-gutter pt-[96px]">
-      <h1
-        translate="no"
-        className={cn(entra, "-ml-[.04em] font-display text-[clamp(6.5rem,38vw,32rem)] font-normal leading-[.84] tracking-[-.03em] text-osso")}
-        style={{ ...displayFino, ...atraso(200) }}
-      >
-        <TextoDecodifica texto="aur4" atrasoMs={300} ativo={pronta} />
-      </h1>
+      <div className="relative">
+        <h1
+          translate="no"
+          className={cn(entra, "-ml-[.04em] font-display text-[clamp(6.5rem,38vw,32rem)] font-normal leading-[.84] tracking-[-.03em] text-osso")}
+          style={{ ...displayFino, ...atraso(200) }}
+        >
+          <TextoDecodifica texto="aur4" atrasoMs={300} ativo={pronta} />
+        </h1>
+        {/* as duas áreas, no canto da grade: só em telas largas, onde sobra espaço ao lado do nome */}
+        <ul
+          style={atraso(900)}
+          className={cn(entra, rotuloMono, "absolute bottom-[10%] right-0 m-0 hidden list-none p-0 text-right text-osso/70 xl:block")}
+        >
+          {areas.map((a, i) => (
+            <li key={a.nome} className="py-1">
+              <span className="mr-3 text-ambar">{`0${i + 1}`}</span>
+              {a.nome}
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <div className={cn(entra, "mt-16")} style={atraso(550)}>
         <div className="h-px w-full bg-linha" />
@@ -256,7 +315,10 @@ function Areas() {
       {areas.map((a, i) => (
         <article key={a.nome}>
           <Linha atrasoMs={i * 80} />
-          <Revela atraso={i * 120} className="grid grid-cols-1 gap-y-3 py-8 md:grid-cols-6 md:gap-y-0 md:py-10">
+          <Revela
+            atraso={i * 120}
+            className="linha-area grid grid-cols-1 gap-y-3 py-8 transition-colors duration-300 md:grid-cols-6 md:gap-y-0 md:py-10"
+          >
             <p className={cn(rotuloMono, "text-ambar md:col-span-1 md:pl-5")}>{`0${i + 1}`}</p>
             <h3
               style={displayFino}
