@@ -7,7 +7,7 @@ interface Props {
   /** atraso em ms, para escalonar blocos vizinhos */
   atraso?: number
   className?: string
-  children: ReactNode
+  children?: ReactNode
 }
 
 /**

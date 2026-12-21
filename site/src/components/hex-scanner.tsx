@@ -83,13 +83,13 @@ export function HexScanner({ className }: { className?: string }) {
       aria-hidden="true"
       onPointerEnter={varrer}
       className={cn(
-        "texto-sobre-shader w-fit max-w-full border border-white/15 bg-black/40 p-4 font-mono text-[.8rem] leading-relaxed text-white/75",
+        "w-fit max-w-full border border-linha bg-osso/[.02] p-4 font-mono text-[.8rem] leading-relaxed text-osso/75",
         className
       )}
     >
       {Array.from({ length: LINHAS }, (_, linha) => (
         <div key={linha} className="flex gap-4 whitespace-nowrap">
-          <span className="text-white/40">0x{hex(BASE + linha * COLUNAS, 8)}</span>
+          <span className="text-osso/50">0x{hex(BASE + linha * COLUNAS, 8)}</span>
           <span>
             {BYTES.slice(linha * COLUNAS, linha * COLUNAS + COLUNAS).map((byte, coluna) => {
               const i = linha * COLUNAS + coluna
@@ -100,8 +100,8 @@ export function HexScanner({ className }: { className?: string }) {
                   key={coluna}
                   className={cn(
                     "inline-block px-[.5ch] transition-colors duration-100",
-                    naJanela && "bg-white/20",
-                    noPadrao && "bg-white text-black"
+                    naJanela && "bg-ambar/25",
+                    noPadrao && "bg-ambar text-tinta"
                   )}
                 >
                   {hex(byte)}
@@ -111,7 +111,7 @@ export function HexScanner({ className }: { className?: string }) {
           </span>
         </div>
       ))}
-      <p className="mt-3 min-h-5 text-xs text-white/70">
+      <p className="mt-3 min-h-5 text-xs text-osso/70">
         {achou ? `padrão 48 8B 05 ?? ?? ?? ?? em 0x${hex(BASE + POSICAO, 8)}` : "procurando padrão…"}
       </p>
     </div>
