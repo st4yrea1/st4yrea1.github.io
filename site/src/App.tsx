@@ -19,9 +19,9 @@ const areas = [
 // e coloque o link em `href` (aí o cartão inteiro vira um link para o projeto).
 const projetos: Projeto[] = [
   {
-    nome: "MindDumper",
-    descricao: "Dumper que extrai offsets e patterns de jogos.",
-    status: "Ferramenta",
+    nome: "Aura AI",
+    descricao: "Assistente pessoal de IA para Windows, controlada por voz, com modo J.A.R.V.I.S. 3D.",
+    status: "Aplicativo",
   },
   {
     nome: "Agenda Flow",
